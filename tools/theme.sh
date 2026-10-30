@@ -216,7 +216,7 @@ put_on() {   # put $1, after the optional command $2 in the same shell call
 }
 if [ "${1:-}" = --reset ]; then
   resolve_launcher
-  tv "mkdir -p $DIR 2>/dev/null; $(del config.json); $(del wallpaper.jpg); $(del wallpapers/captions.txt); $CLEAR_WALLPAPERS" >/dev/null
+  tv "mkdir -p $DIR 2>/dev/null; $(del config.json); $(del wallpaper.jpg); $(del wallpaper.mp4); $(del wallpapers/captions.txt); $CLEAR_WALLPAPERS" >/dev/null
   put_on theme_revision "printf '%s' '$REVISION' > $TMP-theme_revision"
   restart_home "the theme was removed"
   echo reset
@@ -294,6 +294,16 @@ if [ -f "$THEME/wallpaper.jpg" ]; then
   put_on wallpaper.jpg
 else
   tv "$(del wallpaper.jpg)" >/dev/null || stopped "removing wallpaper.jpg"
+fi
+# The video wallpaper: pushed like the picture, deleted when a theme carries none. A large one travels
+# base64 over the shell, so say how long it sat there rather than look stuck.
+if [ -f "$THEME/wallpaper.mp4" ]; then
+  SIZE=$(wc -c < "$THEME/wallpaper.mp4" | tr -d '[:space:]')
+  [ "$SIZE" -gt 10485760 ] && echo "pushing wallpaper.mp4 ($SIZE bytes; this takes a while)" >&2
+  "$PY" -I b64push.py "$THEME/wallpaper.mp4" "$(stage wallpaper.mp4)" || stopped wallpaper.mp4
+  put_on wallpaper.mp4
+else
+  tv "$(del wallpaper.mp4)" >/dev/null || stopped "removing wallpaper.mp4"
 fi
 tv "$CLEAR_WALLPAPERS" >/dev/null || stopped "clearing wallpapers/"
 for NAME in $NAMES; do
