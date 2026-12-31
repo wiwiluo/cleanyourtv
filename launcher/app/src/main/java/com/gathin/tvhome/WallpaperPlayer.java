@@ -167,6 +167,10 @@ final class WallpaperPlayer {
     /** The video wallpaper hides the picture while its own frames are on screen; any failure brings it back. */
     void setHidden(boolean hidden) {
         image.setVisibility(hidden ? View.GONE : View.VISIBLE);
+        // The video is a SurfaceView behind this window: wherever the window paints nothing it must be
+        // see-through, or the surface behind it stays covered by the plain colour.
+        if (hidden) root.setBackground(null);
+        else if (current == null) root.setBackgroundColor(backgroundColor);
     }
 
     /** Drops the wallpaper texture when Home is hidden and Android asks the process to free memory. */

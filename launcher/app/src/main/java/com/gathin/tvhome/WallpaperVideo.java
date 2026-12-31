@@ -2,10 +2,10 @@ package com.gathin.tvhome;
 
 import android.content.Context;
 import android.graphics.Color;
-import android.graphics.SurfaceTexture;
 import android.media.MediaPlayer;
 import android.view.Surface;
-import android.view.TextureView;
+import android.view.SurfaceHolder;
+import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -20,12 +20,16 @@ import java.io.IOException;
  * first frame is on screen, and any failure — no decoder for the file, a codec error — hides the video
  * and leaves the picture exactly as it was. The file is read from the theme folder; nothing here needs
  * a permission or the network.
+ *
+ * A SurfaceView, not a TextureView: a 4K stream on this class of TV (Rockchip VPU + Mali) decodes into
+ * AFBC YUV buffers the GPU cannot sample as a texture, so a TextureView drew black for every 4K file
+ * while 1080p worked. The SurfaceView's surface is composed directly by the display, no GPU sampling.
  */
 final class WallpaperVideo {
     private final FrameLayout root;
     private final WallpaperPlayer picture;
     private final File file;
-    private final TextureView video;
+    private final SurfaceView video;
     /** wallpaper_dim over the moving picture too: one black view, the same strength as the picture's. */
     private final View dim;
     private MediaPlayer player;
@@ -37,7 +41,7 @@ final class WallpaperVideo {
         this.root = root;
         this.picture = picture;
         file = config.wallpaperVideo;
-        video = new TextureView(context);
+        video = new SurfaceView(context);
         video.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         // Index 0 puts the video under everything, the picture included: the video only shows once the
         // picture is hidden, so the swap from first frame to video is never a black frame.
@@ -52,10 +56,10 @@ final class WallpaperVideo {
         } else {
             dim = null;
         }
-        video.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
+        video.getHolder().addCallback(new SurfaceHolder.Callback() {
             @Override
-            public void onSurfaceTextureAvailable(SurfaceTexture texture, int width, int height) {
-                Surface surface = new Surface(texture);
+            public void surfaceCreated(SurfaceHolder holder) {
+                Surface surface = holder.getSurface();
                 if (player != null) {
                     // The surface comes and goes with the window; a prepared player just moves to the new one.
                     player.setSurface(surface);
@@ -66,21 +70,13 @@ final class WallpaperVideo {
             }
 
             @Override
-            public void onSurfaceTextureSizeChanged(SurfaceTexture texture, int width, int height) {}
+            public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {}
 
             @Override
-            public boolean onSurfaceTextureDestroyed(SurfaceTexture texture) {
+            public void surfaceDestroyed(SurfaceHolder holder) {
                 // The player outlives the surface while Home's window is only hidden: let go of it here
                 // instead of rendering into a surface the view has taken back.
                 if (player != null) player.setSurface(null);
-                return true;
-            }
-
-            @Override
-            public void onSurfaceTextureUpdated(SurfaceTexture texture) {
-                // A frame is on screen, so the picture can go; called for every frame, and setting the
-                // same visibility again is free.
-                setHidden(true);
             }
         });
     }
@@ -98,7 +94,7 @@ final class WallpaperVideo {
             return;
         }
         // The player was released (memory pressure): the surface comes back with the view, and the
-        // availability callback prepares a fresh player on it.
+        // holder callback prepares a fresh player on it.
         video.setVisibility(View.VISIBLE);
         if (dim != null) dim.setVisibility(View.VISIBLE);
     }
@@ -141,6 +137,12 @@ final class WallpaperVideo {
             created.setOnErrorListener((mp, what, extra) -> {
                 giveUp();
                 return true;
+            });
+            created.setOnInfoListener((mp, what, extra) -> {
+                // The first frame is on the surface now, so the still picture can go; before this the
+                // preview stays up and the swap has no black frame. Called again when a new surface starts.
+                if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) setHidden(true);
+                return false;
             });
             created.setOnPreparedListener(mp -> {
                 player = mp;
