@@ -97,7 +97,10 @@
         <item>com.oumi.utility.media.hub=banner_vidhub</item>
         <item>com.xiaodianshi.tv.yst=banner_yst</item>
         <item>com.android.smart.terminal.settings=banner_settings</item>
-        <item>com.droidlogic.miracast=banner_cast</item>
+        <item>com.droidlogic.miracast=banner_touping</item>
+        <item>com.yyw.box.androidclient=banner_115</item>
+        <item>com.zn.adb_settings=banner_znadb</item>
+        <item>com.rockchips.mediacenter=banner_media</item>
     </string-array>
 
     <!-- TVs with no TvInputManager have no HDMI list to read, but their own source-selection panel
