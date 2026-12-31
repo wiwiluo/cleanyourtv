@@ -17,7 +17,7 @@
 - 当贝桌面 `com.dangbei.tvlauncher`：已 `pm disable-user` 停用（仍安装、数据保留，可随时启用）。
 - **UI 是 4K 渲染**：`wm size 3840x2160` + `wm density 480`（override，重启保留）。
   盒子 HDMI 输出本来就是 3840×2160@60，原先 Android 只按 1920×1080@240dpi 渲染再由 HWC 放大到 4K；现在 HWC 里 `src 3840x2160 → dst 3840x2160`，截图也是 3840×2160。恢复 1080p：`adb shell wm size reset; adb shell wm density reset`。
-- **壁纸**：静态 4K 壁纸 `wallpaper.jpg`（敦煌万灯一帧，3840×2160）。**视频壁纸暂时关闭**（4K 视频 + 4K UI 时盒子有点卡）——删掉了 `wallpaper.mp4`，视频文件在本地随时可放回（见下文「4K 与视频壁纸」）。
+- **壁纸**：已还原为桌面默认背景（`files/` 里没有 `wallpaper.jpg` / `wallpaper.mp4`，只剩 `config.json`、`theme_revision` 和空的 `wallpapers/`；2026-12-31 23:32 删掉视频帧壁纸）。**视频壁纸功能已实现但当前关闭**（4K 视频 + 4K UI 时盒子有点卡），视频文件留在本地，放回 `wallpaper.mp4`（可加 `wallpaper.jpg` 做首帧）就播（见下文「4K 与视频壁纸」）。
 - **桌面布局**（TV 上保存的 `order.txt`，5 列、24 小时制时钟，在 Launcher settings 里调的）：
   Dock 行：VidHub → 云视听小电视 → 115网盘(115生活) → ZNAdbSettings → 当贝市场；
   网格：设置、媒体中心 (`com.rockchips.mediacenter`)、投屏 (`com.droidlogic.miracast`)。
@@ -227,4 +227,4 @@ GRADLE_OPTS="-Dorg.gradle.workers.max=2" ./work/build-and-install.sh    # 或 ex
 
 - `uniform_tiles=true` 主题试过，效果不满意，已 `tools/theme.sh --reset` 还原（`work/theme-uniform/` 还留着那个 config.json）。
 - 晚上 23:xx 用户重启过一次盒子（本次文档更新时）——重启后 ADB 会关闭，需要时用 ZNAdbSettings 重新打开。
-- 未完成：把 `cleanyourtv-video` 的改动（两个 cherry-pick + SurfaceView 修复 + 新图标 + config）合并进 `cleanyourtv-fork` 并推送到用户的 GitHub 仓库；更新 fork 的 README（本文件）。
+- 2026-12-31 晚已把 `cleanyourtv-video` 的改动合进 `cleanyourtv-fork` 并推送到 GitHub `wiwiluo/cleanyourtv` main：`014e2532` 用户图标、`1b6dcc54`/`ba339ffc` 原分支两个提交、`abf5c911` SurfaceView 修复 + 开启 `wallpaper_video`、`712ca051` 文档；fork 的 `work/README.md` 就是本文件。
