@@ -17,7 +17,8 @@
 - 当贝桌面 `com.dangbei.tvlauncher`：已 `pm disable-user` 停用（仍安装、数据保留，可随时启用）。
 - **UI 是 4K 渲染**：`wm size 3840x2160` + `wm density 480`（override，重启保留）。
   盒子 HDMI 输出本来就是 3840×2160@60，原先 Android 只按 1920×1080@240dpi 渲染再由 HWC 放大到 4K；现在 HWC 里 `src 3840x2160 → dst 3840x2160`，截图也是 3840×2160。恢复 1080p：`adb shell wm size reset; adb shell wm density reset`。
-- **壁纸**：已还原为桌面默认背景（`files/` 里没有 `wallpaper.jpg` / `wallpaper.mp4`，只剩 `config.json`、`theme_revision` 和空的 `wallpapers/`；2026-12-31 23:32 删掉视频帧壁纸）。**视频壁纸功能已实现但当前关闭**（4K 视频 + 4K UI 时盒子有点卡），视频文件留在本地，放回 `wallpaper.mp4`（可加 `wallpaper.jpg` 做首帧）就播（见下文「4K 与视频壁纸」）。
+- **壁纸**：静态 4K 壁纸 `wallpaper.jpg` = 用户给的 GUNDAM 图（`assets/GUNDAM.png` 3840×2160 RGBA 转 JPEG 2.1MB，本地副本 `cleanyourtv-video/work/theme-gundam/wallpaper.jpg`）；之前敦煌视频壁纸的帧已删。**视频壁纸功能已实现但当前关闭**（4K 视频 + 4K UI 时盒子有点卡），视频文件留在本地，放回 `wallpaper.mp4`（可加 `wallpaper.jpg` 做首帧）就播（见下文「4K 与视频壁纸」）。
+- **背景光晕 `ambient_glow` 已关闭**（`config.xml` 里设为 `false`）：原来选中/切换 App 时整个背景会被染成该 App 的主色（YouTube 红、云视听粉…），现在壁纸颜色固定不再随选中 App 变化。
 - **桌面布局**（TV 上保存的 `order.txt`，5 列、24 小时制时钟，在 Launcher settings 里调的）：
   Dock 行：VidHub → 云视听小电视 → 115网盘(115生活) → ZNAdbSettings → 当贝市场；
   网格：设置、媒体中心 (`com.rockchips.mediacenter`)、投屏 (`com.droidlogic.miracast`)。
