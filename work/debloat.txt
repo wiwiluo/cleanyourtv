@@ -1,0 +1,27 @@
+# SY900Pro (China Telecom, Rockchip RK3528, 2+8G, Android 9 / SDK 28) — debloat list
+# Applied:  TV_HOST=192.168.31.201 tools/disable.sh work/debloat.txt
+# Undo:     TV_HOST=192.168.31.201 tools/restore.sh work/debloat.txt
+# Everything is DISABLED (pm disable-user --user 0), never uninstalled.
+#
+# Already disabled before this list (outside disable.sh's record; see backup/restore.sh):
+#   com.staryea.sclauncher, com.android.amt.setupwizard, com.changhong.selfupdate, com.amt.itms
+# Kept on purpose: 讯飞语音 + 语音控制 (com.iflytek.*, ctc.android.smart.terminal.voice*),
+#   Miracast (com.droidlogic.miracast, com.rockchip.wfd), media players, settings, keyboard,
+#   BLE remote (com.changhong.bleaidl), android.rockchip.update.service (firmware updater).
+
+# 电信 / AMT 定制：广告、推送、升级、门户
+com.staryea.scadshow          # IPTV 广告 / 屏保 (S_IPTV_adshow)
+com.amt.amtupgrade            # SCDX-Cloud-AMTUpgrade 升级
+com.amt.message.scdx          # SCDX 消息推送 / 应用升级
+com.amt.myapplication         # SCDX-BSweb 门户
+com.androidmov.tr069          # 第二个 TR-069 客户端 (SCDXQYH-TR069)
+com.ch.telcom.ctei            # 电信终端信息 / CTEI 服务
+com.ctg.itrdc.clouddesk       # 天翼云桌面 (clouddesk)
+
+# 调试 / 测试工具
+com.changhong.debugtoolkit    # 长虹调试工具箱
+com.realtek_rfmp              # Realtek WiFi 测试（本机 WiFi 是 UWE5621DS，用不上）
+com.ixia.ixchariot            # IxChariot 网络测试 Endpoint
+
+# IPTV 开机自启（电信桌面已停用，不再需要）
+com.rockchip.iptv             # StartIptvService 开机拉起 IPTV
